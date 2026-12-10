@@ -237,6 +237,11 @@ describe('LeafletLayersControlDirective', () => {
 
 	describe('destruction', () => {
 
+		it('should not throw when destroyed before it is initialized', () => {
+			// No detectChanges, so ngOnInit never ran and the layers control was never created
+			expect(() => fixture.destroy()).not.toThrow();
+		});
+
 		it('should remove the layers control from the map when destroyed', () => {
 			init();
 			const map = leafletDirective.getMap();

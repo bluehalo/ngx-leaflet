@@ -77,6 +77,17 @@ describe('LeafletUtil', () => {
 			expect(emitSpy).toHaveBeenCalledWith('test-event');
 		});
 
+		it('should still emit when Subject.observed is unavailable (RxJS 6)', () => {
+			const emitter = new EventEmitter<string>();
+			Object.defineProperty(emitter, 'observed', { value: undefined });
+			const received: string[] = [];
+			emitter.subscribe((v) => received.push(v));
+
+			LeafletUtil.handleEvent(zone, emitter, 'test-event');
+
+			expect(received).toEqual(['test-event']);
+		});
+
 		it('should pass the event value through to the observer', () => {
 			const emitter = new EventEmitter<number>();
 			const received: number[] = [];
