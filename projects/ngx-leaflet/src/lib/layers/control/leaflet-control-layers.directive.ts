@@ -111,7 +111,9 @@ export class LeafletLayersControlDirective
             map.off('overlayremove', this.overlayRemoveHandler);
         }
         this.layersControlConfig = { baseLayers: {}, overlays: {} };
-        this.controlLayers.getLayersControl().remove();
+        if (null != this.controlLayers.getLayersControl()) {
+            this.controlLayers.getLayersControl().remove();
+        }
     }
 
     ngDoCheck() {
