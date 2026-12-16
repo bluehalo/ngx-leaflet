@@ -1,5 +1,8 @@
 # Changelog
 
+## 22.1.0
+Upgrade to Angular.io 22.3.3. Bug fixes: duplicate active base layer when map has non-base layers, resize timer not cleared on destroy, early-destroy crash in layers control directive, RxJS 7 `observed` compatibility in event handler.
+
 ## 22.0.0
 Support for Angular.io 22.
 

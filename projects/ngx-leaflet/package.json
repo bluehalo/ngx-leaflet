@@ -1,7 +1,7 @@
 {
   "name": "@bluehalo/ngx-leaflet",
   "description": "Angular.io components for Leaflet",
-  "version": "22.0.0",
+  "version": "22.1.0",
   "author": "BlueHalo",
   "copyright": "Copyright (c) BlueHalo LLC",
   "license": "MIT",
