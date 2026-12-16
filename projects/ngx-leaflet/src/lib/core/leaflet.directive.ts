@@ -162,6 +162,12 @@ export class LeafletDirective
     }
 
     ngOnDestroy() {
+        // Cancel any pending resize so it doesn't run against a removed map
+        if (null != this.resizeTimer) {
+            clearTimeout(this.resizeTimer);
+            this.resizeTimer = null;
+        }
+
         // If this directive is destroyed, the map is too
         if (null != this.map) {
             this.map.off();

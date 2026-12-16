@@ -500,6 +500,17 @@ describe('LeafletDirective', () => {
 			expect(spy).toHaveBeenCalled();
 		}));
 
+		it('should cancel a pending resize when destroyed', fakeAsync(() => {
+			init();
+			const spy = spyOn(directive.map, 'invalidateSize').and.callThrough();
+
+			window.dispatchEvent(new Event('resize'));
+			fixture.destroy();
+			tick(200);
+
+			expect(spy).not.toHaveBeenCalled();
+		}));
+
 	});
 
 });
