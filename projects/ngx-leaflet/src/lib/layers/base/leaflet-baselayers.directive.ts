@@ -127,12 +127,9 @@ export class LeafletBaseLayersDirective
 
         const map = this.leafletDirective.getMap();
         const layers = LeafletUtil.mapToArray(this.baseLayers);
-        let foundLayer: Layer;
 
-        // Search all the layers in the map to see if we can find them in the baselayer array
-        map.eachLayer((l: Layer) => {
-            foundLayer = layers.find((bl) => (l === bl));
-        });
+        // Search the baselayer array to see if one of the layers is already on the map
+        const foundLayer = layers.find((bl) => map.hasLayer(bl));
 
         // Did we find the layer?
         if (null != foundLayer) {

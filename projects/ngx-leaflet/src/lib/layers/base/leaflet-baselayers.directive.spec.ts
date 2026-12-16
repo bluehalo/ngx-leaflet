@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { Control, Layer, MapOptions, tileLayer } from 'leaflet';
+import { Control, Layer, Map, MapOptions, marker, tileLayer } from 'leaflet';
 
 import { LeafletDirective } from '../../core/leaflet.directive';
 import { LeafletBaseLayersDirective } from './leaflet-baselayers.directive';
@@ -17,6 +17,7 @@ import { LeafletBaseLayersDirective } from './leaflet-baselayers.directive';
 			[leafletOptions]="options"
 			[leafletBaseLayers]="baseLayers"
 			[leafletLayersControlOptions]="controlOptions"
+			(leafletMapReady)="onMapReady($event)"
 			(leafletLayersControlReady)="onControlReady($event)">
 		</div>
 	`
@@ -25,6 +26,10 @@ class TestHostComponent {
 	options: MapOptions = {};
 	baseLayers: { [name: string]: Layer } = {};
 	controlOptions: Control.LayersOptions = {};
+
+	// Layers put on the map before the base layers directive initializes (as leafletLayers would)
+	initialLayers: Layer[] = [];
+	onMapReady(map: Map) { this.initialLayers.forEach((l) => map.addLayer(l)); }
 
 	controlInstance: Control.Layers;
 	onControlReady(c: Control.Layers) { this.controlInstance = c; }
@@ -97,6 +102,32 @@ describe('LeafletBaseLayersDirective', () => {
 			expect(map.hasLayer(layer)).toBeTrue();
 		});
 
+		it('should keep a base layer that is already on the map as the only active one', () => {
+			const layer1 = makeLayer();
+			const layer2 = makeLayer('https://{s}.tile.example.com/{z}/{x}/{y}.png');
+			host.baseLayers = { osm: layer1, alt: layer2 };
+			host.initialLayers = [layer2];
+			init();
+
+			const map = leafletDirective.getMap();
+			expect(map.hasLayer(layer2)).toBeTrue();
+			expect(map.hasLayer(layer1)).toBeFalse();
+		});
+
+		it('should not add a second base layer when the map also has non-base layers', () => {
+			const layer1 = makeLayer();
+			const layer2 = makeLayer('https://{s}.tile.example.com/{z}/{x}/{y}.png');
+			host.baseLayers = { osm: layer1, alt: layer2 };
+
+			// The marker is added after the active base layer, so the map iterates it last
+			host.initialLayers = [layer2, marker([0, 0])];
+			init();
+
+			const map = leafletDirective.getMap();
+			expect(map.hasLayer(layer2)).toBeTrue();
+			expect(map.hasLayer(layer1)).toBeFalse();
+		});
+
 	});
 
 
@@ -144,6 +175,27 @@ describe('LeafletBaseLayersDirective', () => {
 			const map = leafletDirective.getMap();
 			// The active layer (first one found on map) should still be on the map
 			expect(map.hasLayer(layer1)).toBeTrue();
+		});
+
+		it('should keep the user-selected base layer when baseLayers changes and the map has non-base layers', () => {
+			const layer1 = makeLayer();
+			const layer2 = makeLayer('https://{s}.tile.example.com/{z}/{x}/{y}.png');
+			host.baseLayers = { osm: layer1, alt: layer2 };
+			init();
+
+			const map = leafletDirective.getMap();
+			marker([0, 0]).addTo(map);
+
+			// Simulate the user switching from the first base layer to the second
+			map.removeLayer(layer1);
+			map.addLayer(layer2);
+
+			const layer3 = makeLayer('https://{s}.tile.example.org/{z}/{x}/{y}.png');
+			directive.baseLayers = { osm: layer1, alt: layer2, other: layer3 };
+
+			expect(map.hasLayer(layer2)).toBeTrue();
+			expect(map.hasLayer(layer1)).toBeFalse();
+			expect(map.hasLayer(layer3)).toBeFalse();
 		});
 
 	});
