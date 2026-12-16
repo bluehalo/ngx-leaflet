@@ -128,7 +128,11 @@ export class LeafletBaseLayersDirective
         const map = this.leafletDirective.getMap();
         const layers = LeafletUtil.mapToArray(this.baseLayers);
 
-        // Search the baselayer array to see if one of the layers is already on the map
+        // Search the baselayer array to see if one of the layers is already on the map.
+        // Note: previously used map.eachLayer(), which returned the *last* matching base layer
+        // in map iteration order. This uses layers.find(), which returns the *first* matching
+        // base layer in baseLayers input order. The difference only matters if multiple base
+        // layers are somehow on the map simultaneously, which is not an expected state.
         const foundLayer = layers.find((bl) => map.hasLayer(bl));
 
         // Did we find the layer?
